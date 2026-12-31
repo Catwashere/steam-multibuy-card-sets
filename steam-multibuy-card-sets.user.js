@@ -2,13 +2,16 @@
 // @name            Steam Multibuy Card Sets
 // @namespace       https://openuserjs.org/users/catwashere/scripts
 // @description     Buy one card set, or every set still missing for your badge, from the Steam Market multibuy page
+// @copyright       2026, catwashere (https://openuserjs.org/users/catwashere)
 // @license         Apache-2.0
 // @author          Catwashere
-// @version         1.0.0
+// @version         1.0.0 
 // @match           *://steamcommunity.com/market/multibuy*
 // @run-at          document-idle
 // @noframes
 // @grant           none
+// @updateURL       https://openuserjs.org/meta/catwashere/Steam_Multibuy_Card_Sets.meta.js
+// @downloadURL     https://openuserjs.org/install/catwashere/Steam_Multibuy_Card_Sets.user.js
 // ==/UserScript==
 
 (function () {
