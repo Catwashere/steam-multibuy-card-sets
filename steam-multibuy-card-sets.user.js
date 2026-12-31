@@ -229,7 +229,7 @@
 
     async function fetchBadge(group, signal, onRetry) {
         const url = "/my/gamecards/" + group.appId + "/" + (group.foil ? "?border=1" : "");
-        for (let errors = 0; ; ) {
+        for (let errors = 0; ;) {
             let problem;
             try {
                 const response = await fetch(url, { signal: signal, credentials: "same-origin", cache: "no-store" });
@@ -478,7 +478,7 @@
                     row.ui.price.value = row.price ? formatPrice(row.price) : "";
                 });
                 update();
-            })
+            }),
         );
 
         const events = el("div", { className: "mbs_line" });
@@ -500,14 +500,7 @@
                 }
             });
             row.ui = { price: price, owned: el("td"), qty: el("td"), total: el("td"), tr: el("tr") };
-            row.ui.tr.append(
-                el("td", { textContent: row.name + (row.foil ? " (Foil)" : "") }),
-                row.ui.owned,
-                row.ui.qty,
-                el("td", { textContent: row.listed ? formatPrice(row.listed) : "No price" }),
-                el("td", {}, price),
-                row.ui.total
-            );
+            row.ui.tr.append(el("td", { textContent: row.name + (row.foil ? " (Foil)" : "") }), row.ui.owned, row.ui.qty, el("td", { textContent: row.listed ? formatPrice(row.listed) : "No price" }), el("td", {}, price), row.ui.total);
             body.append(row.ui.tr);
         });
 
@@ -530,8 +523,8 @@
                 { className: "mbs_line" },
                 numberOption("Retries:", settings.maxErrors, 0, 20, (value) => (settings.maxErrors = value)),
                 numberOption("Wait before a retry (s):", settings.errorLimiter / 1000, 1, 600, (value) => (settings.errorLimiter = value * 1000)),
-                el("label", {}, debug, " Debug")
-            )
+                el("label", {}, debug, " Debug"),
+            ),
         );
 
         let plan = null;
@@ -546,7 +539,7 @@
             messages.replaceChildren(
                 ...plan.info.map((text) => el("p", { textContent: text })),
                 ...plan.warnings.map((text) => el("p", { className: "mbs_warning", textContent: text })),
-                ...plan.blockers.map((text) => el("p", { className: "mbs_error", textContent: text }))
+                ...plan.blockers.map((text) => el("p", { className: "mbs_error", textContent: text })),
             );
             total.textContent = plural(plan.count, "card") + ". Maximum total: " + formatPrice(plan.total) + ". Wallet: " + formatPrice(Number(window.g_rgWalletInfo.wallet_balance));
             order.disabled = plan.blockers.length > 0;
@@ -583,7 +576,12 @@
                 group.badge = badge;
                 group.event = !group.foil && isEventBadge(badge);
                 matchCards(group);
-                debugPrint(badge.title, "level", badge.level, badge.cards.map((card) => card.name + "=" + card.owned + (card.row ? "" : " (not on page)")));
+                debugPrint(
+                    badge.title,
+                    "level",
+                    badge.level,
+                    badge.cards.map((card) => card.name + "=" + card.owned + (card.row ? "" : " (not on page)")),
+                );
                 if (!group.foil) {
                     const box = el("input", { type: "checkbox", checked: group.event });
                     box.addEventListener("change", function () {
