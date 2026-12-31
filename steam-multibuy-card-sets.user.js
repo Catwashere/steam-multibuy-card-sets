@@ -5,7 +5,7 @@
 // @copyright       2026, catwashere (https://openuserjs.org/users/catwashere)
 // @license         Apache-2.0
 // @author          Catwashere
-// @version         1.0.0 
+// @version         1.0.0
 // @match           *://steamcommunity.com/market/multibuy*
 // @run-at          document-idle
 // @noframes
