@@ -5,7 +5,7 @@
 // @copyright       2026, catwashere (https://openuserjs.org/users/catwashere)
 // @license         Apache-2.0
 // @author          Catwashere
-// @version         1.1.0
+// @version         1.1.1
 // @match           *://steamcommunity.com/market/multibuy*
 // @match           *://steamcommunity.com/id/*/gamecards/*
 // @match           *://steamcommunity.com/profiles/*/gamecards/*
@@ -181,20 +181,7 @@
         return level;
     }
 
-    function parseBadge(doc) {
-        if (!doc.querySelector(".badge_gamecard_page")) {
-            throw new Error("Steam didn't show your badge page. Check that you are signed in.");
-        }
-        let level = 0;
-        const info = doc.querySelector(".badge_current .badge_info_description");
-        if (info) {
-            const title = info.querySelector(".badge_info_title");
-            const levelLine = title && title.nextElementSibling;
-            level = parseLevel(levelLine ? levelLine.textContent : "");
-        } else if (!doc.querySelector(".badge_empty_name, .badge_empty_circle")) {
-            throw new Error("Can't read the badge level.");
-        }
-
+    function readCards(doc) {
         const cards = Array.from(doc.querySelectorAll(".badge_card_set_card")).map(function (node) {
             const titleNode = node.querySelector(".badge_card_set_title");
             const qtyNode = node.querySelector(".badge_card_set_text_qty");
@@ -215,8 +202,25 @@
         if (cards.length === 0) {
             throw new Error("Can't find the cards of this badge.");
         }
+        return cards;
+    }
+
+    function parseBadge(doc) {
+        if (!doc.querySelector(".badge_gamecard_page")) {
+            throw new Error("Steam didn't show your badge page. Check that you are signed in.");
+        }
+        let level = 0;
+        const info = doc.querySelector(".badge_current .badge_info_description");
+        if (info) {
+            const title = info.querySelector(".badge_info_title");
+            const levelLine = title && title.nextElementSibling;
+            level = parseLevel(levelLine ? levelLine.textContent : "");
+        } else if (!doc.querySelector(".badge_empty_name, .badge_empty_circle")) {
+            throw new Error("Can't read the badge level.");
+        }
+
         const titleNode = doc.querySelector(".badge_title");
-        return { title: titleNode ? titleNode.textContent.replace(/\s+/g, " ").trim() : "Badge", level: level, cards: cards };
+        return { title: titleNode ? titleNode.textContent.replace(/\s+/g, " ").trim() : "Badge", level: level, cards: readCards(doc) };
     }
 
     function sleep(ms, signal) {
@@ -611,32 +615,101 @@
         return Array.from(root.querySelectorAll(".gamecards_inventorylink a")).find((link) => new URL(link.href).pathname === "/market/" + page);
     }
 
+    function multibuyUrl(items) {
+        return location.origin + "/market/multibuy?appid=753" + items.map((item) => "&items[]=" + encodeURIComponent(item) + "&qty[]=1").join("");
+    }
+
+    async function fetchOk(url) {
+        const response = await fetch(url, { credentials: "same-origin" });
+        debugPrint(url, response.status);
+        if (!response.ok) {
+            throw new Error("Steam answered with error " + response.status);
+        }
+        return response;
+    }
+
+    async function isOnMarket(hashName) {
+        const response = await fetchOk("/market/orderbook?q=Load&qp=" + encodeURIComponent(JSON.stringify([753, hashName])));
+        const answer = await response.json();
+        if (!answer.data || typeof answer.data.success !== "boolean") {
+            throw new Error("Can't read the market's answer");
+        }
+        return answer.data.success;
+    }
+
+    // The badge page only has the names of the cards. The market adds a suffix to some of them, so each one is checked there.
+    async function findMarketNames() {
+        const appId = /\/gamecards\/(\d+)/.exec(location.pathname)[1];
+        const foil = new URLSearchParams(location.search).get("border") === "1";
+        let doc = document;
+        if (document.documentElement.lang !== "en") {
+            // the market only knows the English names
+            const response = await fetchOk(location.pathname + "?l=english" + (foil ? "&border=1" : ""));
+            doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        }
+        const suffixes = foil ? [" (Foil)", " (Foil Trading Card)"] : ["", " (Trading Card)"];
+        const names = await Promise.all(
+            readCards(doc).map(async function (card) {
+                for (const suffix of suffixes) {
+                    const hashName = appId + "-" + card.name.replace(/\//g, "-") + suffix;
+                    if (await isOnMarket(hashName)) {
+                        return hashName;
+                    }
+                }
+                debugPrint("not on the market:", card.name);
+                return "";
+            }),
+        );
+        // the dialog warns about the cards left out here
+        return names.filter((name) => name !== "");
+    }
+
     // Steam puts its button to buy at the bottom, and only when there are cards left to collect
     function addBuyButton() {
         const top = document.querySelector(".badge_detail_tasks .gamecards_inventorylink");
         if (!top || document.getElementById("mbs_buy") || findMarketLink(top, "multibuy")) {
             return;
         }
+        const label = el("span", { textContent: "Buy these cards on the Market" });
+        const button = el("a", { id: "mbs_buy", className: "btn_grey_grey btn_medium", href: "#" }, label);
         const buy = findMarketLink(document, "multibuy");
         const sell = findMarketLink(top, "multisell");
-        if (!buy && !sell) {
+        if (buy) {
+            // Steam sometimes writes this link with the host of its images
+            const url = new URL(buy.href);
+            button.href = location.origin + url.pathname + url.search;
+            label.textContent = buy.textContent.trim();
+        } else if (sell) {
+            // the button to sell lists every card, owned or not, with its exact market name
+            button.href = multibuyUrl(new URL(sell.href).searchParams.getAll("items[]"));
+        } else if (Array.from(top.querySelectorAll("a")).some((link) => /\/inventory\/?$/.test(new URL(link.href).pathname))) {
+            // no card owned, so there is no button to sell: the names are looked up when the button is pressed
+            const text = label.textContent;
+            let busy = false;
+            button.addEventListener("click", async function (event) {
+                event.preventDefault();
+                if (busy) {
+                    return;
+                }
+                busy = true;
+                label.textContent = "Checking the cards...";
+                try {
+                    const names = await findMarketNames();
+                    if (names.length === 0) {
+                        throw new Error("These cards are not on the market");
+                    }
+                    label.textContent = text;
+                    location.assign(multibuyUrl(names));
+                } catch (e) {
+                    debugPrint(e);
+                    label.textContent = e.message.replace(/\.$/, "") + ". Press to try again";
+                }
+                busy = false;
+            });
+        } else {
             return;
         }
-        const url = new URL((buy || sell).href);
-        if (!buy) {
-            // the button to sell lists every card, owned or not, with its exact market name
-            const items = url.searchParams.getAll("items[]");
-            if (items.length === 0) {
-                return;
-            }
-            url.pathname = "/market/multibuy";
-            url.search = "?appid=753" + items.map((item) => "&items[]=" + encodeURIComponent(item) + "&qty[]=1").join("");
-        }
-        // Steam sometimes writes these links with the host of its images
-        const href = location.origin + url.pathname + url.search;
-        const text = buy ? buy.textContent.trim() : "Buy these cards on the Market";
-        debugPrint("buy button", buy ? "from Steam's link" : "from the sell link", href);
-        top.append(" ", el("a", { id: "mbs_buy", className: "btn_grey_grey btn_medium", href: href }, el("span", { textContent: text })));
+        top.append(" ", button);
     }
 
     function addStyle() {

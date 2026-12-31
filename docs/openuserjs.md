@@ -4,7 +4,7 @@ Buy Steam trading card sets from the Community Market in one order. The script c
 
 ## How to use it
 
-1. Open one of your badge pages and press the button to buy its cards on the Market, next to the one to sell them. The script adds it there, even when the badge is complete.
+1. Open one of your badge pages and press the button to buy its cards on the Market, above the cards. The script adds it there, even when the badge is complete.
 2. Press **Buy card sets**, under the page title.
 3. Choose what to buy, and review the quantities, prices and warnings.
 4. Tick the Steam Subscriber Agreement at the bottom of Steam's page. You can do this before opening the dialog.

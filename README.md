@@ -21,7 +21,7 @@ A userscript that buys Steam trading card sets from the Community Market. It che
 
 ## How to use it
 
-1. Open one of your badge pages and press the button to buy its cards on the Market, next to the one to sell them. The script adds it there, even when the badge is complete.
+1. Open one of your badge pages and press the button to buy its cards on the Market, above the cards. The script adds it there, even when the badge is complete.
 2. Press **Buy card sets**, under the page title.
 3. Choose what to buy, and review the quantities, prices and warnings.
 4. Tick the Steam Subscriber Agreement at the bottom of Steam's page. You can do this before opening the dialog.
@@ -62,6 +62,8 @@ _Screenshots use demo data: the game, cards and prices are made up._
 [Pull requests](https://github.com/Catwashere/steam-multibuy-card-sets/pulls) are welcome!
 
 ## Changelog
+
+v1.1.1 - The button to buy the cards also works when you don't own any of them
 
 v1.1.0 - Button to buy the cards at the top of your badge pages
 
