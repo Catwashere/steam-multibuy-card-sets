@@ -15,12 +15,13 @@ A userscript that buys Steam trading card sets from the Community Market. It che
 - **One set or many**: complete a single set, or buy enough for the max badge level.
 - **Foil badges**: foil cards are checked against your foil badge.
 - **Event badges**: seasonal sale badges have no level limit, and the script takes that into account.
+- **Always at hand**: the button to buy the cards is at the top of your badge page, even when you already have the full set.
 - **Your price**: choose how much above the listed price you are willing to pay, for all the cards or one by one.
 - **Checked before ordering**: if Steam's total doesn't match the one you saw, nothing is ordered.
 
 ## How to use it
 
-1. Open the Steam Market multibuy page with the cards of a game, for example from the button to buy the remaining cards in your badge page.
+1. Open one of your badge pages and press the button to buy its cards on the Market, next to the one to sell them. The script adds it there, even when the badge is complete.
 2. Press **Buy card sets**, under the page title.
 3. Choose what to buy, and review the quantities, prices and warnings.
 4. Tick the Steam Subscriber Agreement at the bottom of Steam's page. You can do this before opening the dialog.
@@ -53,7 +54,7 @@ _Screenshots use demo data: the game, cards and prices are made up._
 ## Good to know
 
 - **Place order** spends real money from your Steam wallet. Check the maximum total first.
-- These are buy orders: if nobody sells at your price, the order stays open until someone does or you cancel it in the Market.
+- These are buy orders: Steam's page tries to cancel whatever is not bought within a few seconds. Keep the page open until it finishes, and check the Market for any order left open.
 - Only the cards listed on the multibuy page can be bought. The script warns you if a card you need is not there.
 - You must be signed in to Steam, with a wallet that has enough balance for the maximum total.
 - Your data stays in your browser: the script only talks to Steam.
@@ -61,6 +62,8 @@ _Screenshots use demo data: the game, cards and prices are made up._
 [Pull requests](https://github.com/Catwashere/steam-multibuy-card-sets/pulls) are welcome!
 
 ## Changelog
+
+v1.1.0 - Button to buy the cards at the top of your badge pages
 
 v1.0.0 - First release
 

@@ -4,7 +4,7 @@ Buy Steam trading card sets from the Community Market in one order. The script c
 
 ## How to use it
 
-1. Open the Steam Market multibuy page with the cards of a game, for example from the button to buy the remaining cards in your badge page.
+1. Open one of your badge pages and press the button to buy its cards on the Market, next to the one to sell them. The script adds it there, even when the badge is complete.
 2. Press **Buy card sets**, under the page title.
 3. Choose what to buy, and review the quantities, prices and warnings.
 4. Tick the Steam Subscriber Agreement at the bottom of Steam's page. You can do this before opening the dialog.
@@ -29,7 +29,7 @@ _Screenshots use demo data: the game, cards and prices are made up._
 
 - **Place order spends real money from your Steam wallet.** Check the maximum total first.
 - **Pay up to** is the most you will pay for each card. It starts at 10% above the listed price, and you can change it for all the cards or one by one.
-- These are buy orders: if nobody sells at your price, the order stays open until someone does or you cancel it in the Market.
+- These are buy orders: Steam's page tries to cancel whatever is not bought within a few seconds. Keep the page open until it finishes, and check the Market for any order left open.
 - If Steam's total doesn't match the one in the dialog, nothing is ordered.
 - Only the cards listed on the multibuy page can be bought. The script warns you if a card you need is not there.
 - You must be signed in to Steam, with enough wallet balance for the maximum total.

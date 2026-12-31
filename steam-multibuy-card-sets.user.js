@@ -5,8 +5,10 @@
 // @copyright       2026, catwashere (https://openuserjs.org/users/catwashere)
 // @license         Apache-2.0
 // @author          Catwashere
-// @version         1.0.0
+// @version         1.1.0
 // @match           *://steamcommunity.com/market/multibuy*
+// @match           *://steamcommunity.com/id/*/gamecards/*
+// @match           *://steamcommunity.com/profiles/*/gamecards/*
 // @run-at          document-idle
 // @noframes
 // @grant           none
@@ -602,6 +604,41 @@
         status.textContent = "";
     }
 
+    ///// Button on the badge page /////
+
+    // Finds the link of one of Steam's own buttons, which only exist on your own badges
+    function findMarketLink(root, page) {
+        return Array.from(root.querySelectorAll(".gamecards_inventorylink a")).find((link) => new URL(link.href).pathname === "/market/" + page);
+    }
+
+    // Steam puts its button to buy at the bottom, and only when there are cards left to collect
+    function addBuyButton() {
+        const top = document.querySelector(".badge_detail_tasks .gamecards_inventorylink");
+        if (!top || document.getElementById("mbs_buy") || findMarketLink(top, "multibuy")) {
+            return;
+        }
+        const buy = findMarketLink(document, "multibuy");
+        const sell = findMarketLink(top, "multisell");
+        if (!buy && !sell) {
+            return;
+        }
+        const url = new URL((buy || sell).href);
+        if (!buy) {
+            // the button to sell lists every card, owned or not, with its exact market name
+            const items = url.searchParams.getAll("items[]");
+            if (items.length === 0) {
+                return;
+            }
+            url.pathname = "/market/multibuy";
+            url.search = "?appid=753" + items.map((item) => "&items[]=" + encodeURIComponent(item) + "&qty[]=1").join("");
+        }
+        // Steam sometimes writes these links with the host of its images
+        const href = location.origin + url.pathname + url.search;
+        const text = buy ? buy.textContent.trim() : "Buy these cards on the Market";
+        debugPrint("buy button", buy ? "from Steam's link" : "from the sell link", href);
+        top.append(" ", el("a", { id: "mbs_buy", className: "btn_grey_grey btn_medium", href: href }, el("span", { textContent: text })));
+    }
+
     function addStyle() {
         const css = `
             #mbs_open { margin: 0 0 1em; }
@@ -635,6 +672,7 @@
     }
 
     //Main
+    addBuyButton();
     const container = document.querySelector(".market_multibuy");
     if (container && !document.getElementById("mbs_open")) {
         addStyle();
