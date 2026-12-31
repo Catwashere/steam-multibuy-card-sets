@@ -7,7 +7,7 @@ A userscript that buys Steam trading card sets from the Community Market. It che
 ## Installation
 
 1. Install a userscript manager, such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Go to [catwashere on OpenUserJS](https://openuserjs.org/users/catwashere), open **Steam Multibuy Card Sets** and press "Install".
+2. [Install **Steam Multibuy Card Sets**](https://openuserjs.org/install/catwashere/Steam_Multibuy_Card_Sets.user.js) and confirm in your userscript manager. You can also find it on [OpenUserJS](https://openuserjs.org/users/catwashere).
 
 ## Features
 
